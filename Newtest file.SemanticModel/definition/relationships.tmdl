@@ -1,0 +1,10 @@
+relationship 7d46cb78-a4f9-454e-8a84-75254ee910d5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: financials.Date
+	toColumn: LocalDateTable_b6a72c39-45dc-486d-934b-888dbbeaf54e.Date
+
+relationship b3481a3c-6097-4a4c-bfbb-ecc136a5514b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Sheet1.Date
+	toColumn: LocalDateTable_b0212c9e-1753-4c80-8e47-0439014527a3.Date
+
