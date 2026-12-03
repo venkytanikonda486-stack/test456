@@ -142,7 +142,7 @@ jobs:
             -TenantId "$env:AZURE_TENANT_ID" `
             -ClientId "$env:AZURE_CLIENT_ID" `
             -ClientSecret "$env:AZURE_CLIENT_SECRET" `
-            -WorkspaceId "3f5f7ce6-69f8-414f-bba9-d6587e12292e"
+            -WorkspaceId "2d38becc-024a-4563-8f3c-34a31983b67e"
 
           if ($LASTEXITCODE -ne 0) {
               Write-Error "PBIP deployment failed."
