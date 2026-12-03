@@ -9,7 +9,7 @@ param (
     [string]$ClientSecret,
 
     [Parameter(Mandatory=$true)]
-    [string]$WorkspaceName
+    [string]$WorkspaceId
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,7 +18,17 @@ Write-Host "========================================="
 Write-Host "PBIP Deployment to Microsoft Fabric"
 Write-Host "========================================="
 
-# Create module directory
+# Validate Workspace ID is provided
+if ([string]::IsNullOrWhiteSpace($WorkspaceId)) {
+    throw "WorkspaceId cannot be empty."
+}
+
+Write-Host "Target Workspace ID: $WorkspaceId"
+
+# -------------------------------------------------------
+# Download FabricPS-PBIP PowerShell module
+# -------------------------------------------------------
+
 $moduleFolder = Join-Path $PSScriptRoot "modules"
 
 New-Item `
@@ -26,7 +36,6 @@ New-Item `
     -Path $moduleFolder `
     -Force | Out-Null
 
-# Download Microsoft Fabric PBIP PowerShell helper module
 $baseUrl = "https://raw.githubusercontent.com/microsoft/Analysis-Services/master/pbidevmode/fabricps-pbip"
 
 $moduleFiles = @(
@@ -46,20 +55,25 @@ foreach ($file in $moduleFiles) {
         -OutFile $destination
 }
 
-# Import PBIP deployment module
+# -------------------------------------------------------
+# Load Fabric PBIP module
+# -------------------------------------------------------
+
 Import-Module `
     "$moduleFolder\FabricPS-PBIP.psd1" `
     -Force
 
 Write-Host "Fabric PBIP module loaded."
 
-# Convert client secret
+# -------------------------------------------------------
+# Service Principal authentication
+# -------------------------------------------------------
+
 $secureSecret = ConvertTo-SecureString `
     $ClientSecret `
     -AsPlainText `
     -Force
 
-# Create service principal credential
 $credential = New-Object `
     System.Management.Automation.PSCredential(
         $ClientId,
@@ -76,76 +90,79 @@ Connect-AzAccount `
 
 Write-Host "Service principal authenticated."
 
-# Acquire Fabric API access token
-$token = Get-AzAccessToken `
-    -ResourceUrl "https://api.fabric.microsoft.com"
-
-Set-FabricAuthToken `
-    -token $token.Token
+# Initialize Fabric authentication using current Az context
+Set-FabricAuthToken
 
 Write-Host "Connected to Microsoft Fabric."
 
-# Find target workspace
+# -------------------------------------------------------
+# Verify target workspace
+# -------------------------------------------------------
+
+Write-Host "Verifying target workspace..."
+
 $workspace = Invoke-FabricAPIRequest `
-    -Uri "workspaces" `
+    -Uri "workspaces/$WorkspaceId" `
     -Method GET
 
-$targetWorkspace = $workspace.value |
-    Where-Object {
-        $_.displayName -eq $WorkspaceName
-    }
-
-if (-not $targetWorkspace) {
-    throw "Workspace '$WorkspaceName' was not found."
+if (-not $workspace) {
+    throw "Workspace ID '$WorkspaceId' could not be accessed."
 }
 
-$workspaceId = $targetWorkspace.id
+Write-Host "Workspace found:"
+Write-Host "Name: $($workspace.displayName)"
+Write-Host "ID:   $($workspace.id)"
 
-Write-Host "Target Workspace:"
-Write-Host $WorkspaceName
-Write-Host "Workspace ID:"
-Write-Host $workspaceId
+# -------------------------------------------------------
+# Deploy Semantic Model
+# -------------------------------------------------------
 
-# Find PBIP semantic models
 $semanticModels = Get-ChildItem `
     -Path $PSScriptRoot `
     -Directory `
     -Filter "*.SemanticModel"
 
 if (-not $semanticModels) {
-    throw "No .SemanticModel folder was found."
+    throw "No .SemanticModel folder was found in the repository."
 }
 
 foreach ($semanticModel in $semanticModels) {
 
+    Write-Host "========================================="
     Write-Host "Deploying Semantic Model:"
     Write-Host $semanticModel.Name
+    Write-Host "========================================="
 
     Import-FabricItem `
-        -workspaceId $workspaceId `
+        -workspaceId $WorkspaceId `
         -path $semanticModel.FullName
 }
 
-# Find PBIP reports
+# -------------------------------------------------------
+# Deploy Report
+# -------------------------------------------------------
+
 $reports = Get-ChildItem `
     -Path $PSScriptRoot `
     -Directory `
     -Filter "*.Report"
 
 if (-not $reports) {
-    throw "No .Report folder was found."
+    throw "No .Report folder was found in the repository."
 }
 
 foreach ($report in $reports) {
 
+    Write-Host "========================================="
     Write-Host "Deploying Report:"
     Write-Host $report.Name
+    Write-Host "========================================="
 
     Import-FabricItem `
-        -workspaceId $workspaceId `
+        -workspaceId $WorkspaceId `
         -path $report.FullName
 }
 
 Write-Host "========================================="
-Write-Host "PBIP deployment completed."
+Write-Host "PBIP deployment completed successfully."
 Write-Host "========================================="
