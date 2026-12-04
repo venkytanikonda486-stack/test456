@@ -9,14 +9,16 @@ jobs:
     runs-on: windows-latest
 
     steps:
+
       # ==================================================
       # Step 1 - Checkout repository
       # ==================================================
       - name: Checkout repository
         uses: actions/checkout@v5
 
+
       # ==================================================
-      # Step 2 - Validate Secrets and Variables
+      # Step 2 - Validate GitHub configuration
       # ==================================================
       - name: Validate deployment configuration
         shell: pwsh
@@ -61,17 +63,19 @@ jobs:
           Write-Host "DATA_SOURCE_PATH = AVAILABLE"
 
           Write-Host ""
-          Write-Host "OData source:"
+          Write-Host "OData Source:"
           Write-Host "$env:DATA_SOURCE_PATH"
 
           Write-Host ""
           Write-Host "Configuration validation successful."
+
 
       # ==================================================
       # Step 3 - Install Azure PowerShell
       # ==================================================
       - name: Install Az.Accounts
         shell: pwsh
+
         run: |
           $ErrorActionPreference = "Stop"
 
@@ -84,16 +88,18 @@ jobs:
 
           Write-Host "Az.Accounts installed successfully."
 
+
       # ==================================================
       # Step 4 - Verify deploy.ps1
       # ==================================================
       - name: Verify deployment script
         shell: pwsh
+
         run: |
           $ErrorActionPreference = "Stop"
 
           if (-not (Test-Path -LiteralPath "./deploy.ps1")) {
-              throw "deploy.ps1 was not found in the repository root."
+              throw "deploy.ps1 was not found in repository root."
           }
 
           Write-Host "deploy.ps1 found."
@@ -123,11 +129,13 @@ jobs:
           Write-Host ""
           Write-Host "deploy.ps1 validation successful."
 
+
       # ==================================================
-      # Step 5 - Discover PBIP projects
+      # Step 5 - Verify PBIP projects
       # ==================================================
       - name: Verify PBIP projects
         shell: pwsh
+
         run: |
           $ErrorActionPreference = "Stop"
 
@@ -154,36 +162,55 @@ jobs:
               $reportFolder = "$projectName.Report"
 
               Write-Host ""
+              Write-Host "-----------------------------------------"
               Write-Host "Project: $projectName"
               Write-Host "Semantic Model: $($model.Name)"
 
-              if (Test-Path -LiteralPath $reportFolder) {
-                  Write-Host "Report: $reportFolder"
-              }
-              else {
-                  Write-Warning "Matching report not found: $reportFolder"
-              }
-
-              $pbism = Get-ChildItem `
+              $pbismFile = Get-ChildItem `
                 -LiteralPath $model.FullName `
                 -Filter "*.pbism" `
                 -File `
                 -ErrorAction SilentlyContinue |
                 Select-Object -First 1
 
-              if (-not $pbism) {
+              if (-not $pbismFile) {
                   throw "No .pbism definition found in '$($model.Name)'."
+              }
+
+              Write-Host "Semantic Model definition: FOUND"
+
+              if (Test-Path -LiteralPath $reportFolder) {
+
+                  Write-Host "Matching Report: $reportFolder"
+
+                  $pbirFile = Get-ChildItem `
+                    -LiteralPath $reportFolder `
+                    -Filter "*.pbir" `
+                    -File `
+                    -ErrorAction SilentlyContinue |
+                    Select-Object -First 1
+
+                  if (-not $pbirFile) {
+                      throw "No .pbir definition found in '$reportFolder'."
+                  }
+
+                  Write-Host "Report definition: FOUND"
+              }
+              else {
+                  Write-Warning "Matching Report not found: $reportFolder"
               }
           }
 
           Write-Host ""
-          Write-Host "PBIP project validation successful."
+          Write-Host "PBIP validation successful."
+
 
       # ==================================================
       # Step 6 - Verify OData configuration
       # ==================================================
-      - name: Verify OData connection
+      - name: Verify OData connection configuration
         shell: pwsh
+
         env:
           FABRIC_CONNECTION_ID: ${{ secrets.FABRIC_CONNECTION_ID }}
           DATA_SOURCE_PATH: ${{ vars.DATA_SOURCE_PATH }}
@@ -192,29 +219,33 @@ jobs:
           $ErrorActionPreference = "Stop"
 
           if ([string]::IsNullOrWhiteSpace($env:FABRIC_CONNECTION_ID)) {
-              throw "FABRIC_CONNECTION_ID is unavailable."
+              throw "FABRIC_CONNECTION_ID is missing."
           }
 
           if ([string]::IsNullOrWhiteSpace($env:DATA_SOURCE_PATH)) {
-              throw "DATA_SOURCE_PATH is unavailable."
+              throw "DATA_SOURCE_PATH is missing."
           }
 
           Write-Host "========================================="
-          Write-Host "OData Connection"
+          Write-Host "OData Connection Configuration"
           Write-Host "========================================="
 
-          Write-Host "Connection ID: AVAILABLE"
-          Write-Host "Data Source Type: OData"
-          Write-Host "Connectivity Type: ShareableCloud"
-          Write-Host "Data Source Path:"
-          Write-Host "$env:DATA_SOURCE_PATH"
+          Write-Host "Fabric Connection ID = AVAILABLE"
+          Write-Host "Data Source Type = OData"
+          Write-Host "Connectivity Type = ShareableCloud"
+          Write-Host "Data Source Path = $env:DATA_SOURCE_PATH"
+
+          Write-Host ""
+          Write-Host "OData configuration validation successful."
+
 
       # ==================================================
-      # Step 7 - Deploy semantic models and reports
-      #          and bind the OData connection
+      # Step 7 - Deploy Semantic Models and Reports
+      #          Bind OData connection
       # ==================================================
       - name: Deploy PBIP to Fabric
         shell: pwsh
+
         env:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
@@ -225,29 +256,36 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
 
+          if ([string]::IsNullOrWhiteSpace($env:AZURE_TENANT_ID)) {
+              throw "AZURE_TENANT_ID is missing in deployment step."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID)) {
+              throw "AZURE_CLIENT_ID is missing in deployment step."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_SECRET)) {
+              throw "AZURE_CLIENT_SECRET is missing in deployment step."
+          }
+
           if ([string]::IsNullOrWhiteSpace($env:FABRIC_CONNECTION_ID)) {
-              throw "FABRIC_CONNECTION_ID is unavailable in deployment step."
+              throw "FABRIC_CONNECTION_ID is missing in deployment step."
           }
 
           if ([string]::IsNullOrWhiteSpace($env:DATA_SOURCE_PATH)) {
-              throw "DATA_SOURCE_PATH is unavailable in deployment step."
+              throw "DATA_SOURCE_PATH is missing in deployment step."
           }
 
           Write-Host ""
           Write-Host "========================================="
-          Write-Host "Starting PBIP deployment..."
+          Write-Host "Starting PBIP deployment"
           Write-Host "========================================="
 
-          Write-Host "Workspace ID:"
-          Write-Host "2d38becc-024a-4563-8f3c-34a31983b67e"
-
-          Write-Host ""
-          Write-Host "Connection ID: AVAILABLE"
-          Write-Host "Data Source Type: OData"
-          Write-Host "Connectivity Type: ShareableCloud"
-
-          Write-Host "Data Source Path:"
-          Write-Host "$env:DATA_SOURCE_PATH"
+          Write-Host "Workspace ID = 2d38becc-024a-4563-8f3c-34a31983b67e"
+          Write-Host "Fabric Connection ID = AVAILABLE"
+          Write-Host "Data Source Type = OData"
+          Write-Host "Connectivity Type = ShareableCloud"
+          Write-Host "Data Source Path = $env:DATA_SOURCE_PATH"
 
           Write-Host ""
           Write-Host "Running deploy.ps1..."
@@ -264,5 +302,5 @@ jobs:
 
           Write-Host ""
           Write-Host "========================================="
-          Write-Host "GitHub Actions deployment completed."
-          Write-Host "te-Host "========================================="
+          Write-Host "GitHub Actions deployment completed successfully"
+          Write-Host "========================================="
