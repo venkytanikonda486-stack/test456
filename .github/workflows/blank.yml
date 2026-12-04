@@ -10,52 +10,72 @@ jobs:
 
     steps:
 
-      # --------------------------------------------------
-      # Step 1: Checkout GitHub repository
-      # --------------------------------------------------
+      # ==================================================
+      # Step 1 - Checkout repository
+      # ==================================================
       - name: Checkout repository
         uses: actions/checkout@v5
 
 
-      # --------------------------------------------------
-      # Step 2: Validate GitHub Secrets
-      # --------------------------------------------------
-      - name: Validate GitHub secrets
+      # ==================================================
+      # Step 2 - Validate GitHub Secrets and Variables
+      # ==================================================
+      - name: Validate deployment configuration
         shell: pwsh
+
         env:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
 
+          FABRIC_CONNECTION_ID: ${{ secrets.FABRIC_CONNECTION_ID }}
+          DATA_SOURCE_PATH: ${{ vars.DATA_SOURCE_PATH }}
+
         run: |
+          $ErrorActionPreference = "Stop"
+
+          Write-Host "========================================="
+          Write-Host "Validating deployment configuration"
+          Write-Host "========================================="
 
           if ([string]::IsNullOrWhiteSpace($env:AZURE_TENANT_ID)) {
-              Write-Error "AZURE_TENANT_ID is missing or empty"
-              exit 1
+              throw "AZURE_TENANT_ID is missing or empty."
           }
 
           if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID)) {
-              Write-Error "AZURE_CLIENT_ID is missing or empty"
-              exit 1
+              throw "AZURE_CLIENT_ID is missing or empty."
           }
 
           if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_SECRET)) {
-              Write-Error "AZURE_CLIENT_SECRET is missing or empty"
-              exit 1
+              throw "AZURE_CLIENT_SECRET is missing or empty."
           }
 
-          Write-Host "AZURE_TENANT_ID is available"
-          Write-Host "AZURE_CLIENT_ID is available"
-          Write-Host "AZURE_CLIENT_SECRET is available"
+          if ([string]::IsNullOrWhiteSpace($env:FABRIC_CONNECTION_ID)) {
+              throw "FABRIC_CONNECTION_ID is missing or empty."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:DATA_SOURCE_PATH)) {
+              throw "DATA_SOURCE_PATH is missing or empty."
+          }
+
+          Write-Host "AZURE_TENANT_ID: AVAILABLE"
+          Write-Host "AZURE_CLIENT_ID: AVAILABLE"
+          Write-Host "AZURE_CLIENT_SECRET: AVAILABLE"
+          Write-Host "FABRIC_CONNECTION_ID: AVAILABLE"
+          Write-Host "DATA_SOURCE_PATH: $env:DATA_SOURCE_PATH"
+
+          Write-Host ""
+          Write-Host "Configuration validation successful."
 
 
-      # --------------------------------------------------
-      # Step 3: Install Azure PowerShell
-      # --------------------------------------------------
+      # ==================================================
+      # Step 3 - Install Azure PowerShell Module
+      # ==================================================
       - name: Install Az.Accounts
         shell: pwsh
 
         run: |
+          $ErrorActionPreference = "Stop"
 
           Write-Host "Installing Az.Accounts..."
 
@@ -67,65 +87,158 @@ jobs:
           Write-Host "Az.Accounts installed successfully."
 
 
-      # --------------------------------------------------
-      # Step 4: Verify PBIP files
-      # --------------------------------------------------
-      - name: Verify PBIP project
+      # ==================================================
+      # Step 4 - Verify deploy.ps1
+      # ==================================================
+      - name: Verify deployment script
         shell: pwsh
 
         run: |
+          $ErrorActionPreference = "Stop"
 
-          Write-Host "Repository location:"
+          Write-Host "Repository path:"
           Write-Host $env:GITHUB_WORKSPACE
 
           Write-Host ""
-          Write-Host "Checking deployment script..."
+          Write-Host "Checking deploy.ps1..."
 
-          if (-not (Test-Path "./deploy.ps1")) {
-              Write-Error "deploy.ps1 was not found."
-              exit 1
+          if (-not (Test-Path -LiteralPath "./deploy.ps1")) {
+              throw "deploy.ps1 was not found in repository root."
           }
 
-          Write-Host "deploy.ps1 found."
+          Write-Host "deploy.ps1 found successfully."
 
           Write-Host ""
-          Write-Host "Checking Semantic Model folder..."
+          Write-Host "Checking deploy.ps1 parameters..."
 
-          $semanticModels = Get-ChildItem `
-            -Path "." `
-            -Directory `
-            -Filter "*.SemanticModel"
+          $command = Get-Command ./deploy.ps1
 
-          if (-not $semanticModels) {
-              Write-Error "No .SemanticModel folder was found."
-              exit 1
+          $requiredParameters = @(
+              "TenantId",
+              "ClientId",
+              "ClientSecret",
+              "WorkspaceId",
+              "ConnectionId",
+              "DataSourceType",
+              "DataSourcePath",
+              "ConnectivityType"
+          )
+
+          foreach ($parameter in $requiredParameters) {
+
+              if (-not $command.Parameters.ContainsKey($parameter)) {
+                  throw "deploy.ps1 parameter '$parameter' was not found."
+              }
+
+              Write-Host "Parameter available: $parameter"
           }
+
+
+      # ==================================================
+      # Step 5 - Verify PBIP Projects
+      # ==================================================
+      - name: Verify PBIP projects
+        shell: pwsh
+
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          Write-Host "========================================="
+          Write-Host "Discovering PBIP projects"
+          Write-Host "========================================="
+
+          $semanticModels = @(
+              Get-ChildItem `
+                  -Path "." `
+                  -Directory `
+                  -Filter "*.SemanticModel"
+          )
+
+          if ($semanticModels.Count -eq 0) {
+              throw "No .SemanticModel folders were found."
+          }
+
+          Write-Host ""
+          Write-Host "Semantic Models found: $($semanticModels.Count)"
 
           foreach ($model in $semanticModels) {
-              Write-Host "Semantic Model found: $($model.Name)"
+
+              Write-Host ""
+              Write-Host "-----------------------------------------"
+              Write-Host "Semantic Model:"
+              Write-Host $model.Name
+
+              $projectName = $model.Name -replace '\.SemanticModel$', ''
+
+              $reportFolder = "$projectName.Report"
+
+              if (Test-Path -LiteralPath $reportFolder) {
+
+                  Write-Host "Matching Report:"
+                  Write-Host $reportFolder
+              }
+              else {
+
+                  Write-Warning "Matching Report not found:"
+                  Write-Warning $reportFolder
+              }
+
+              $pbismFile = Get-ChildItem `
+                  -LiteralPath $model.FullName `
+                  -Filter "*.pbism" `
+                  -File `
+                  -ErrorAction SilentlyContinue |
+                  Select-Object -First 1
+
+              if (-not $pbismFile) {
+                  throw "No .pbism definition found in '$($model.Name)'."
+              }
+
+              Write-Host "Semantic Model definition found."
           }
 
           Write-Host ""
-          Write-Host "Checking Report folder..."
+          Write-Host "PBIP project verification completed."
 
-          $reports = Get-ChildItem `
-            -Path "." `
-            -Directory `
-            -Filter "*.Report"
 
-          if (-not $reports) {
-              Write-Error "No .Report folder was found."
-              exit 1
+      # ==================================================
+      # Step 6 - Verify OData Deployment Settings
+      # ==================================================
+      - name: Verify OData connection configuration
+        shell: pwsh
+
+        env:
+          FABRIC_CONNECTION_ID: ${{ secrets.FABRIC_CONNECTION_ID }}
+          DATA_SOURCE_PATH: ${{ vars.DATA_SOURCE_PATH }}
+
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          Write-Host "========================================="
+          Write-Host "OData Connection Configuration"
+          Write-Host "========================================="
+
+          if ([string]::IsNullOrWhiteSpace($env:FABRIC_CONNECTION_ID)) {
+              throw "FABRIC_CONNECTION_ID is not available."
           }
 
-          foreach ($report in $reports) {
-              Write-Host "Report found: $($report.Name)"
+          if ([string]::IsNullOrWhiteSpace($env:DATA_SOURCE_PATH)) {
+              throw "DATA_SOURCE_PATH is not available."
           }
 
+          Write-Host "Fabric Connection ID: AVAILABLE"
+          Write-Host "Data Source Type: OData"
+          Write-Host "Connectivity Type: ShareableCloud"
+          Write-Host "Data Source Path:"
+          Write-Host "$env:DATA_SOURCE_PATH"
 
-      # --------------------------------------------------
-      # Step 5: Deploy PBIP
-      # --------------------------------------------------
+          Write-Host ""
+          Write-Host "OData connection configuration is available."
+
+
+      # ==================================================
+      # Step 7 - Deploy PBIP to Fabric
+      # ==================================================
       - name: Deploy PBIP to Fabric
         shell: pwsh
 
@@ -134,19 +247,72 @@ jobs:
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
 
+          FABRIC_CONNECTION_ID: ${{ secrets.FABRIC_CONNECTION_ID }}
+          DATA_SOURCE_PATH: ${{ vars.DATA_SOURCE_PATH }}
+
         run: |
+          $ErrorActionPreference = "Stop"
 
+          Write-Host ""
+          Write-Host "========================================="
           Write-Host "Starting PBIP deployment..."
+          Write-Host "========================================="
 
-          ./deploy.ps1 `
-            -TenantId "$env:AZURE_TENANT_ID" `
-            -ClientId "$env:AZURE_CLIENT_ID" `
-            -ClientSecret "$env:AZURE_CLIENT_SECRET" `
-            -WorkspaceId "2d38becc-024a-4563-8f3c-34a31983b67e"
-
-          if ($LASTEXITCODE -ne 0) {
-              Write-Error "PBIP deployment failed."
-              exit $LASTEXITCODE
+          if ([string]::IsNullOrWhiteSpace($env:AZURE_TENANT_ID)) {
+              throw "AZURE_TENANT_ID is unavailable in deployment step."
           }
 
-          Write-Host "PBIP deployment completed successfully."
+          if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID)) {
+              throw "AZURE_CLIENT_ID is unavailable in deployment step."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_SECRET)) {
+              throw "AZURE_CLIENT_SECRET is unavailable in deployment step."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:FABRIC_CONNECTION_ID)) {
+              throw "FABRIC_CONNECTION_ID is unavailable in deployment step."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:DATA_SOURCE_PATH)) {
+              throw "DATA_SOURCE_PATH is unavailable in deployment step."
+          }
+
+          Write-Host "Workspace ID:"
+          Write-Host "2d38becc-024a-4563-8f3c-34a31983b67e"
+
+          Write-Host ""
+          Write-Host "Fabric Connection ID:"
+          Write-Host "AVAILABLE"
+
+          Write-Host ""
+          Write-Host "Data Source Type:"
+          Write-Host "OData"
+
+         "
+
+          Write-Host ""
+          Write-Host "Connectivity Type:"
+          Write-Host "ShareableCloud"
+
+          Write-Host ""
+          Write-Host "Data Source Path:"
+          Write-Host "$env:DATA_SOURCE_PATH"
+
+          Write-Host ""
+          Write-Host "Running deploy.ps1..."
+
+          ./deploy.ps1 `
+              -TenantId "$env:AZURE_TENANT_ID" `
+              -ClientId "$env:AZURE_CLIENT_ID" `
+              -ClientSecret "$env:AZURE_CLIENT_SECRET" `
+              -WorkspaceId24a-4563-8f3c-34a31983b67e" `
+              -ConnectionId "$env:FABRIC_CONNECTION_ID" `
+              -DataSourceType "OData" `
+              -DataSourcePath "$env:DATA_SOURCE_PATH" `
+              -ConnectivityType "ShareableCloud"
+
+          Write-Host ""
+          Write-Host "========================================="
+          Write-Host "GitHub Actions deployment completed."
+          Write-Host "========================================="
