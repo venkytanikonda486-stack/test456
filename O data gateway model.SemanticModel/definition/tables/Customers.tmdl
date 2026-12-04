@@ -1,0 +1,100 @@
+table Customers
+	lineageTag: eeca8b18-2ceb-4af8-8a65-22cdf13ab60d
+
+	column CustomerID
+		dataType: string
+		lineageTag: cbc1812a-fda3-4ad1-a666-e6ca3c408d67
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyName
+		dataType: string
+		lineageTag: 434ebf82-ef23-43d2-89ca-9accec272e9d
+		summarizeBy: none
+		sourceColumn: CompanyName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ContactName
+		dataType: string
+		lineageTag: fd4213ad-e80e-43c2-b35a-71d0b4b06608
+		summarizeBy: none
+		sourceColumn: ContactName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ContactTitle
+		dataType: string
+		lineageTag: f78489fc-c4cd-4ec7-8b92-7107b2c623ae
+		summarizeBy: none
+		sourceColumn: ContactTitle
+
+		annotation SummarizationSetBy = Automatic
+
+	column Address
+		dataType: string
+		lineageTag: 5b7ee515-d651-4315-94c2-3ef6b6003b2f
+		summarizeBy: none
+		sourceColumn: Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 7547fdf3-991a-4cee-b96d-c9942d9a93f5
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: f8f6101c-43db-4a52-add7-a5fe9f482a22
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostalCode
+		dataType: string
+		lineageTag: ea92b5dd-0371-4588-9139-cbee1f458279
+		summarizeBy: none
+		sourceColumn: PostalCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: daf735fe-9dea-42bf-b9d2-581b3b5f7e9a
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Phone
+		dataType: string
+		lineageTag: 561309c8-dd6d-44a5-af0f-178db84ab029
+		summarizeBy: none
+		sourceColumn: Phone
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fax
+		dataType: string
+		lineageTag: 849ee286-f63c-4d29-ae77-fa359005bdeb
+		summarizeBy: none
+		sourceColumn: Fax
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Customers_table = Source{[Name="Customers",Signature="table"]}[Data]
+				in
+				    Customers_table
+

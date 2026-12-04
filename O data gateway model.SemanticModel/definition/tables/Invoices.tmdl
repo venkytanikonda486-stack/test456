@@ -1,0 +1,249 @@
+table Invoices
+	lineageTag: b0c13395-af1d-436e-b7ff-b46344c13dda
+
+	column ShipName
+		dataType: string
+		lineageTag: ac819998-fdc8-44d8-95fe-41cf3e76177f
+		summarizeBy: none
+		sourceColumn: ShipName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipAddress
+		dataType: string
+		lineageTag: 8062a200-3b4d-4968-81cb-65c7e8d63ef3
+		summarizeBy: none
+		sourceColumn: ShipAddress
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipCity
+		dataType: string
+		lineageTag: afd79abb-9f8b-45da-b03e-ad90d4e0fa44
+		summarizeBy: none
+		sourceColumn: ShipCity
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipRegion
+		dataType: string
+		lineageTag: f51cdc9e-803c-4617-bf87-9a9e40b07774
+		summarizeBy: none
+		sourceColumn: ShipRegion
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipPostalCode
+		dataType: string
+		lineageTag: 446ff258-a393-48bb-b2ab-bd51c0680d2f
+		summarizeBy: none
+		sourceColumn: ShipPostalCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipCountry
+		dataType: string
+		lineageTag: f56b8b23-be16-4e16-ba7c-0baac107eb68
+		summarizeBy: none
+		sourceColumn: ShipCountry
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: 0b029ba1-ddb5-49a9-a71c-2444d8bbdde7
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerName
+		dataType: string
+		lineageTag: 7d034b94-7868-4f70-9c1f-1e7df2f8a40a
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Address
+		dataType: string
+		lineageTag: c7e97422-2974-4e34-981e-0ae713366215
+		summarizeBy: none
+		sourceColumn: Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: f36fb006-818e-4a7f-bceb-7159d1fd5a91
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: b7d973c0-fae9-44d6-b4ab-75d080796885
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostalCode
+		dataType: string
+		lineageTag: 4d4a95eb-15b3-4bb4-a3eb-bfc4cb5a4cf6
+		summarizeBy: none
+		sourceColumn: PostalCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 994d85af-7a10-4a0f-89c2-acdabe6797de
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Salesperson
+		dataType: string
+		lineageTag: a0806637-041b-47bd-9395-cc8dc7cdf8b8
+		summarizeBy: none
+		sourceColumn: Salesperson
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderID
+		dataType: int64
+		formatString: 0
+		lineageTag: 1429fdba-cd6b-4fcd-a0ae-30f26c8aa5c3
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1799991e-72f7-4723-8fce-9720a1dc83f9
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		variation Variation
+			isDefault
+			relationship: 5914f1f7-55e6-4ec6-a9fe-147285aa9e82
+			defaultHierarchy: LocalDateTable_127a457e-8d18-47eb-99b2-498dffbcd76b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column RequiredDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a529449e-8b21-4619-a1db-82fc09543af4
+		summarizeBy: none
+		sourceColumn: RequiredDate
+
+		variation Variation
+			isDefault
+			relationship: a2380db6-91c5-41bf-92ed-9b891063e74f
+			defaultHierarchy: LocalDateTable_ac16039a-8959-4691-aa24-1fc0fa1cd181.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShippedDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 791c4808-6b5b-4966-9d29-902f79298358
+		summarizeBy: none
+		sourceColumn: ShippedDate
+
+		variation Variation
+			isDefault
+			relationship: d55d527f-e7c3-4767-bb2a-e1768ad3e392
+			defaultHierarchy: LocalDateTable_24ea89ab-a803-4041-9493-08ba6a27bfbe.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipperName
+		dataType: string
+		lineageTag: e99bc8d0-b275-4970-b217-cfccd6b23a9b
+		summarizeBy: none
+		sourceColumn: ShipperName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: int64
+		formatString: 0
+		lineageTag: e9984170-84a2-4cdb-82f8-ab272ecd363e
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName
+		dataType: string
+		lineageTag: 99357cf9-7f2c-4f62-b0ee-290b8fc720d9
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice
+		dataType: double
+		lineageTag: b9a075ad-471b-4eb8-937c-fc5645815de3
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: a6586280-acb8-4aa6-98d3-03697bc04dc4
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount
+		dataType: double
+		lineageTag: ce680e17-0206-490d-a569-c912e5d5278f
+		summarizeBy: sum
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ExtendedPrice
+		dataType: double
+		lineageTag: f1013dc2-15ae-4848-897b-2a38f6d4bf27
+		summarizeBy: sum
+		sourceColumn: ExtendedPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Freight
+		dataType: double
+		lineageTag: 19ceb7d9-b4f4-40f3-aa84-4923d641b7a5
+		summarizeBy: sum
+		sourceColumn: Freight
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Invoices = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Invoices_table = Source{[Name="Invoices",Signature="table"]}[Data]
+				in
+				    Invoices_table
+

@@ -1,0 +1,38 @@
+table Product_Sales_for_1997
+	lineageTag: a2639968-b047-421a-94f2-2f47f74c9ff5
+
+	column CategoryName
+		dataType: string
+		lineageTag: c8af56b1-17eb-40f1-ac1d-d077ba276498
+		summarizeBy: none
+		sourceColumn: CategoryName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName
+		dataType: string
+		lineageTag: ae2f458d-a64d-47f7-b618-86ecad594110
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductSales
+		dataType: double
+		lineageTag: 8aaa1110-7c3d-4592-880a-b831983a73e8
+		summarizeBy: sum
+		sourceColumn: ProductSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Product_Sales_for_1997 = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Product_Sales_for_1997_table = Source{[Name="Product_Sales_for_1997",Signature="table"]}[Data]
+				in
+				    Product_Sales_for_1997_table
+

@@ -1,0 +1,59 @@
+table Order_Details
+	lineageTag: e295aa02-d6c7-434e-b72c-14e2bee3455c
+
+	column OrderID
+		dataType: int64
+		formatString: 0
+		lineageTag: 45fb0329-5009-4191-bd9c-2d16d987bd2f
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: int64
+		formatString: 0
+		lineageTag: a16f7c96-f66f-4964-b1ce-cfec74f4f89d
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice
+		dataType: double
+		lineageTag: 06a67202-36c6-4821-a2ae-ed09d4f9e042
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: b6fc6b56-9b83-4eaf-be96-eae4cbde62a7
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount
+		dataType: double
+		lineageTag: ddd7bfb0-f3a9-4815-acf2-0557c5cd0710
+		summarizeBy: sum
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Order_Details = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Order_Details_table = Source{[Name="Order_Details",Signature="table"]}[Data]
+				in
+				    Order_Details_table
+

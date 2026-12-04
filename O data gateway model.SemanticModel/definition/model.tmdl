@@ -1,0 +1,43 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Alphabetical_list_of_products","Categories","Customers","Employees","Invoices","Order_Details","Order_Subtotals","Orders","Product_Sales_for_1997","Regions","Sales_by_Categories","Sales_Totals_by_Amounts","Summary_of_Sales_by_Quarters","Summary_of_Sales_by_Years"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Alphabetical_list_of_products
+ref table Categories
+ref table Customers
+ref table Employees
+ref table DateTableTemplate_08c833cb-4fad-44d1-8f23-fb3bbb85c1d5
+ref table LocalDateTable_e0674c7c-6b0d-470e-9c8f-3ddb3a290f38
+ref table LocalDateTable_e19d8833-99ad-4c25-9d78-922a2c1e52d3
+ref table Invoices
+ref table LocalDateTable_127a457e-8d18-47eb-99b2-498dffbcd76b
+ref table LocalDateTable_ac16039a-8959-4691-aa24-1fc0fa1cd181
+ref table LocalDateTable_24ea89ab-a803-4041-9493-08ba6a27bfbe
+ref table Order_Details
+ref table Order_Subtotals
+ref table Orders
+ref table LocalDateTable_64ded4a8-db87-40cd-aa7b-5f249684e503
+ref table LocalDateTable_c80d569c-0c57-47ae-afb9-1526db0d79a6
+ref table LocalDateTable_10197a17-166b-42ac-aefe-81b93e3e003e
+ref table Product_Sales_for_1997
+ref table Regions
+ref table Sales_by_Categories
+ref table Sales_Totals_by_Amounts
+ref table LocalDateTable_41cffa2f-a685-4c04-9cf1-e311abc60d72
+ref table Summary_of_Sales_by_Quarters
+ref table LocalDateTable_6ec78cb2-9584-485b-a546-6bd971c50af9
+ref table Summary_of_Sales_by_Years
+ref table LocalDateTable_3e6e1f76-c425-4829-8e39-82f7d6944506
+
+ref cultureInfo en-US
+

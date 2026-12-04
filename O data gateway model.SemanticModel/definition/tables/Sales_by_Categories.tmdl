@@ -1,0 +1,49 @@
+table Sales_by_Categories
+	lineageTag: f0729f8b-255c-4c1d-a46a-3373b96f8181
+
+	column CategoryID
+		dataType: int64
+		formatString: 0
+		lineageTag: 910c2369-3d64-4158-b660-d742a80c70c6
+		summarizeBy: count
+		sourceColumn: CategoryID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CategoryName
+		dataType: string
+		lineageTag: 1ac0e116-8c9c-4fcb-b560-ad9e9f65a581
+		summarizeBy: none
+		sourceColumn: CategoryName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName
+		dataType: string
+		lineageTag: d12437f8-0793-4ccb-a747-365ae108bc6b
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductSales
+		dataType: double
+		lineageTag: 4d33984e-3bbe-4497-94dc-172c597275ce
+		summarizeBy: sum
+		sourceColumn: ProductSales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Sales_by_Categories = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Sales_by_Categories_table = Source{[Name="Sales_by_Categories",Signature="table"]}[Data]
+				in
+				    Sales_by_Categories_table
+
+	annotation PBI_ResultType = Table
+

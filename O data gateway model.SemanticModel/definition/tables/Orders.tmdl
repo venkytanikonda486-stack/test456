@@ -1,0 +1,147 @@
+table Orders
+	lineageTag: 453e96d0-5eaf-4725-b246-ac776cfec6a7
+
+	column OrderID
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e1a2ecb-b3a1-4d8c-820a-02fbbabeb7b9
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: 32e3dbeb-b942-4541-ac39-527a5c3f2f95
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EmployeeID
+		dataType: int64
+		formatString: 0
+		lineageTag: 27ebe0c7-4684-4614-985f-45b969e2e854
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d1a19d09-f8fd-495f-a728-6d9b472e6ef3
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		variation Variation
+			isDefault
+			relationship: 64fe5f89-1d7e-4722-86e1-a520a0612687
+			defaultHierarchy: LocalDateTable_64ded4a8-db87-40cd-aa7b-5f249684e503.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column RequiredDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9659cfa9-8825-4f0d-863f-466bf8978e0d
+		summarizeBy: none
+		sourceColumn: RequiredDate
+
+		variation Variation
+			isDefault
+			relationship: c059fd0d-6abc-4978-88ee-6e3ed8445f8a
+			defaultHierarchy: LocalDateTable_c80d569c-0c57-47ae-afb9-1526db0d79a6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShippedDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a668828c-96aa-4a2d-9553-69ae5e9314ba
+		summarizeBy: none
+		sourceColumn: ShippedDate
+
+		variation Variation
+			isDefault
+			relationship: 24ac97c3-1995-49f8-b647-b22bcb52ffec
+			defaultHierarchy: LocalDateTable_10197a17-166b-42ac-aefe-81b93e3e003e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipVia
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c97f235-6760-4a8b-9cb2-4a56f5c6c973
+		summarizeBy: sum
+		sourceColumn: ShipVia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Freight
+		dataType: double
+		lineageTag: 6764c4cf-4015-4f43-8132-1e8fdd5ca431
+		summarizeBy: sum
+		sourceColumn: Freight
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ShipName
+		dataType: string
+		lineageTag: a7e4ad3e-b492-4e7c-a98b-286167d3c8dc
+		summarizeBy: none
+		sourceColumn: ShipName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipAddress
+		dataType: string
+		lineageTag: dc805a27-9900-46a7-8aa1-d52d46cc1a45
+		summarizeBy: none
+		sourceColumn: ShipAddress
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipCity
+		dataType: string
+		lineageTag: 12d420df-ed5d-47f9-9e9e-a7b6dd44d408
+		summarizeBy: none
+		sourceColumn: ShipCity
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipRegion
+		dataType: string
+		lineageTag: cd0cbe9f-6922-49a8-8190-03752f1f99c4
+		summarizeBy: none
+		sourceColumn: ShipRegion
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipPostalCode
+		dataType: string
+		lineageTag: e39831d4-1dcc-42c6-8e8d-551ea8a1d559
+		summarizeBy: none
+		sourceColumn: ShipPostalCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShipCountry
+		dataType: string
+		lineageTag: 65a15d88-b6ce-47d0-9299-cb61d999e78b
+		summarizeBy: none
+		sourceColumn: ShipCountry
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Orders_table = Source{[Name="Orders",Signature="table"]}[Data]
+				in
+				    Orders_table
+

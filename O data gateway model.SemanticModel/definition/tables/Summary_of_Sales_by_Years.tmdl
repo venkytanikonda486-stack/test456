@@ -1,0 +1,47 @@
+table Summary_of_Sales_by_Years
+	lineageTag: ce8b3cae-6226-4bce-b351-9027704a54ad
+
+	column ShippedDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5b00326f-38d7-42c9-815c-d711eb4fd82c
+		summarizeBy: none
+		sourceColumn: ShippedDate
+
+		variation Variation
+			isDefault
+			relationship: 9f83ed5d-ea9e-408d-9250-fb3434cfb75d
+			defaultHierarchy: LocalDateTable_3e6e1f76-c425-4829-8e39-82f7d6944506.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderID
+		dataType: int64
+		formatString: 0
+		lineageTag: 1bd904a9-1ebb-4cee-94ff-05ac12e6ddd1
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subtotal
+		dataType: double
+		lineageTag: 3e54b08c-b020-47a9-98ca-4fa2dcb21366
+		summarizeBy: sum
+		sourceColumn: Subtotal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Summary_of_Sales_by_Years = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Summary_of_Sales_by_Years_table = Source{[Name="Summary_of_Sales_by_Years",Signature="table"]}[Data]
+				in
+				    Summary_of_Sales_by_Years_table
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,162 @@
+table Employees
+	lineageTag: 3b44c0bc-7d38-4caf-b9ce-f80c267fd2f3
+
+	column EmployeeID
+		dataType: int64
+		formatString: 0
+		lineageTag: d6f7be64-31d2-43ea-b289-776bbd5e3e8a
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+		annotation SummarizationSetBy = Automatic
+
+	column LastName
+		dataType: string
+		lineageTag: 106cca22-f965-4e0a-bef5-45dad6fca778
+		summarizeBy: none
+		sourceColumn: LastName
+
+		annotation SummarizationSetBy = Automatic
+
+	column FirstName
+		dataType: string
+		lineageTag: 01796102-7d68-43ed-bc0c-25721a3d0b71
+		summarizeBy: none
+		sourceColumn: FirstName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Title
+		dataType: string
+		lineageTag: 2e9fba5a-2651-4a25-992c-f0c6c7e499d8
+		summarizeBy: none
+		sourceColumn: Title
+
+		annotation SummarizationSetBy = Automatic
+
+	column TitleOfCourtesy
+		dataType: string
+		lineageTag: 32e1d4ef-db14-4ab2-9b3d-e74617306cd1
+		summarizeBy: none
+		sourceColumn: TitleOfCourtesy
+
+		annotation SummarizationSetBy = Automatic
+
+	column BirthDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 81501193-2d97-48c9-9d7c-fb5537b58f36
+		summarizeBy: none
+		sourceColumn: BirthDate
+
+		variation Variation
+			isDefault
+			relationship: 8ecc5019-d2ea-4ac6-922c-12d60ef93393
+			defaultHierarchy: LocalDateTable_e0674c7c-6b0d-470e-9c8f-3ddb3a290f38.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column HireDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a11f6a32-4b32-4674-b2c1-6eb778795686
+		summarizeBy: none
+		sourceColumn: HireDate
+
+		variation Variation
+			isDefault
+			relationship: 1de8cfa8-00ea-4208-af82-bab6cfafafcb
+			defaultHierarchy: LocalDateTable_e19d8833-99ad-4c25-9d78-922a2c1e52d3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Address
+		dataType: string
+		lineageTag: 70dfdbf8-9c62-433f-b15d-208c9a7b134e
+		summarizeBy: none
+		sourceColumn: Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 41c811bc-00cd-4844-8850-8a728d7e9824
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: bb79bf19-f6b7-4c08-9201-11b3b8e3e1a8
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostalCode
+		dataType: string
+		lineageTag: 8a612d47-27ce-4b94-b959-7a11d1b7a767
+		summarizeBy: none
+		sourceColumn: PostalCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: b022f356-84ed-4eb5-a4d1-21c069c8aebd
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column HomePhone
+		dataType: string
+		lineageTag: 91607b8e-b791-43a6-97c4-e604ded5ca5f
+		summarizeBy: none
+		sourceColumn: HomePhone
+
+		annotation SummarizationSetBy = Automatic
+
+	column Extension
+		dataType: string
+		lineageTag: 32f3f594-2811-4c66-b810-d744b69648bc
+		summarizeBy: none
+		sourceColumn: Extension
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notes
+		dataType: string
+		lineageTag: 78369d97-e5d5-4f15-9211-76a18bcebcdc
+		summarizeBy: none
+		sourceColumn: Notes
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReportsTo
+		dataType: int64
+		formatString: 0
+		lineageTag: 587e2439-556d-4935-948a-91d7e177c820
+		summarizeBy: sum
+		sourceColumn: ReportsTo
+
+		annotation SummarizationSetBy = Automatic
+
+	column PhotoPath
+		dataType: string
+		lineageTag: 5fd604a8-0023-4ac5-9889-1883a8af9aa7
+		summarizeBy: none
+		sourceColumn: PhotoPath
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Employees = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Employees_table = Source{[Name="Employees",Signature="table"]}[Data]
+				in
+				    Employees_table
+

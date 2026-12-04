@@ -1,0 +1,47 @@
+table Summary_of_Sales_by_Quarters
+	lineageTag: 0c0f5399-52b1-48a1-b029-219eb0af1cbe
+
+	column ShippedDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1d431f7c-abc8-4883-9e25-c39c4af26c5d
+		summarizeBy: none
+		sourceColumn: ShippedDate
+
+		variation Variation
+			isDefault
+			relationship: b9958bb1-50f7-4f3c-9658-62ca6cff73c1
+			defaultHierarchy: LocalDateTable_6ec78cb2-9584-485b-a546-6bd971c50af9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderID
+		dataType: int64
+		formatString: 0
+		lineageTag: a4dd861c-5cb9-491a-b82d-c95e78aacd92
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subtotal
+		dataType: double
+		lineageTag: aacdbfe7-6035-4f79-b5bf-892fd06fd052
+		summarizeBy: sum
+		sourceColumn: Subtotal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Summary_of_Sales_by_Quarters = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Summary_of_Sales_by_Quarters_table = Source{[Name="Summary_of_Sales_by_Quarters",Signature="table"]}[Data]
+				in
+				    Summary_of_Sales_by_Quarters_table
+
+	annotation PBI_ResultType = Table
+

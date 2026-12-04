@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "O data gateway model"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "04c92829-d7c8-4456-a1f0-105f6c3d7170"
+  }
+}

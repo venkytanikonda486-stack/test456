@@ -1,0 +1,139 @@
+relationship 8ecc5019-d2ea-4ac6-922c-12d60ef93393
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Employees.BirthDate
+	toColumn: LocalDateTable_e0674c7c-6b0d-470e-9c8f-3ddb3a290f38.Date
+
+relationship 1de8cfa8-00ea-4208-af82-bab6cfafafcb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Employees.HireDate
+	toColumn: LocalDateTable_e19d8833-99ad-4c25-9d78-922a2c1e52d3.Date
+
+relationship 5914f1f7-55e6-4ec6-a9fe-147285aa9e82
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Invoices.OrderDate
+	toColumn: LocalDateTable_127a457e-8d18-47eb-99b2-498dffbcd76b.Date
+
+relationship a2380db6-91c5-41bf-92ed-9b891063e74f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Invoices.RequiredDate
+	toColumn: LocalDateTable_ac16039a-8959-4691-aa24-1fc0fa1cd181.Date
+
+relationship d55d527f-e7c3-4767-bb2a-e1768ad3e392
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Invoices.ShippedDate
+	toColumn: LocalDateTable_24ea89ab-a803-4041-9493-08ba6a27bfbe.Date
+
+relationship 64fe5f89-1d7e-4722-86e1-a520a0612687
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.OrderDate
+	toColumn: LocalDateTable_64ded4a8-db87-40cd-aa7b-5f249684e503.Date
+
+relationship c059fd0d-6abc-4978-88ee-6e3ed8445f8a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.RequiredDate
+	toColumn: LocalDateTable_c80d569c-0c57-47ae-afb9-1526db0d79a6.Date
+
+relationship 24ac97c3-1995-49f8-b647-b22bcb52ffec
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.ShippedDate
+	toColumn: LocalDateTable_10197a17-166b-42ac-aefe-81b93e3e003e.Date
+
+relationship 55e0ad3e-79c7-4c24-8652-c8c711b2ca97
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Sales_Totals_by_Amounts.ShippedDate
+	toColumn: LocalDateTable_41cffa2f-a685-4c04-9cf1-e311abc60d72.Date
+
+relationship b9958bb1-50f7-4f3c-9658-62ca6cff73c1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Summary_of_Sales_by_Quarters.ShippedDate
+	toColumn: LocalDateTable_6ec78cb2-9584-485b-a546-6bd971c50af9.Date
+
+relationship 9f83ed5d-ea9e-408d-9250-fb3434cfb75d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Summary_of_Sales_by_Years.ShippedDate
+	toColumn: LocalDateTable_3e6e1f76-c425-4829-8e39-82f7d6944506.Date
+
+relationship AutoDetected_24721542-0dbc-416c-9719-3c6473968a23
+	fromColumn: Invoices.ProductID
+	toColumn: Alphabetical_list_of_products.ProductID
+
+relationship AutoDetected_bcaa8564-28b5-4cdb-bc72-9f18292b535b
+	fromColumn: Order_Details.ProductID
+	toColumn: Alphabetical_list_of_products.ProductID
+
+relationship AutoDetected_55577ceb-f168-4f0f-871c-8d81a2d51428
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Alphabetical_list_of_products.ProductName
+	toColumn: Product_Sales_for_1997.ProductName
+
+relationship AutoDetected_5ce43e71-5146-4d69-a104-da8e0fa40c92
+	isActive: false
+	fromColumn: Invoices.ProductName
+	toColumn: Product_Sales_for_1997.ProductName
+
+relationship AutoDetected_c62760ae-c2c1-4870-a5d0-b5bdb07a6542
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Sales_by_Categories.ProductName
+	toColumn: Product_Sales_for_1997.ProductName
+
+relationship AutoDetected_a6fbcccf-a042-425d-84a8-f65d1e0ee595
+	fromColumn: Alphabetical_list_of_products.CategoryID
+	toColumn: Categories.CategoryID
+
+relationship AutoDetected_c3a6872f-0a70-41e5-954e-676344292168
+	isActive: false
+	fromColumn: Sales_by_Categories.CategoryID
+	toColumn: Categories.CategoryID
+
+relationship AutoDetected_b9097e07-58bb-43f3-bc63-f04ae1f2ca5c
+	isActive: false
+	fromColumn: Product_Sales_for_1997.CategoryName
+	toColumn: Categories.CategoryName
+
+relationship AutoDetected_7c95781d-6ab3-471c-9373-7b090b32f2b6
+	fromColumn: Invoices.CustomerID
+	toColumn: Customers.CustomerID
+
+relationship AutoDetected_2c959753-96a6-4d66-956c-7f2518724975
+	fromColumn: Orders.CustomerID
+	toColumn: Customers.CustomerID
+
+relationship AutoDetected_5d0b18e5-73bc-4ab4-966a-b1a986f692be
+	fromColumn: Sales_Totals_by_Amounts.CompanyName
+	toColumn: Customers.CompanyName
+
+relationship AutoDetected_fbcc3d9b-f206-43ea-8420-9ed458a47806
+	fromColumn: Orders.EmployeeID
+	toColumn: Employees.EmployeeID
+
+relationship AutoDetected_468f8103-2d7e-402d-8331-adba25a4e0cc
+	fromColumn: Invoices.OrderID
+	toColumn: Order_Subtotals.OrderID
+
+relationship AutoDetected_fd0e9be2-fdd2-4b10-b652-33035bba7eb7
+	fromColumn: Order_Details.OrderID
+	toColumn: Order_Subtotals.OrderID
+
+relationship AutoDetected_5bc3fe85-4981-43b9-9857-f3580c1b023a
+	crossFilteringBehavior: bothDirections
+	fromColumn: Orders.OrderID
+	toColumn: Order_Subtotals.OrderID
+
+relationship AutoDetected_f5001324-b3b3-42ed-b090-36e30d010481
+	fromColumn: Sales_Totals_by_Amounts.OrderID
+	toColumn: Order_Subtotals.OrderID
+
+relationship AutoDetected_8879798e-ef06-4bae-84ca-66f0c983116a
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Summary_of_Sales_by_Quarters.OrderID
+	toColumn: Order_Subtotals.OrderID
+
+relationship AutoDetected_5cedf5f4-1de8-4ebc-a3b2-be53e5b8f2c3
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Summary_of_Sales_by_Years.OrderID
+	toColumn: Order_Subtotals.OrderID
+

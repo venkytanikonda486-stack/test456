@@ -1,0 +1,55 @@
+table Sales_Totals_by_Amounts
+	lineageTag: b4784766-aef5-43d4-9f62-d5de35b5b2ba
+
+	column SaleAmount
+		dataType: double
+		lineageTag: ce13006a-0ec6-4282-9916-3cc540da1a0f
+		summarizeBy: sum
+		sourceColumn: SaleAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OrderID
+		dataType: int64
+		formatString: 0
+		lineageTag: 76506d9a-8aba-44f6-aba9-c4cb903cef8a
+		summarizeBy: none
+		sourceColumn: OrderID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyName
+		dataType: string
+		lineageTag: f32dd4cf-b786-4e76-a5df-d8dfb8ef3bb4
+		summarizeBy: none
+		sourceColumn: CompanyName
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShippedDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f33922c6-936d-45b4-89b7-5a13a4ad7c88
+		summarizeBy: none
+		sourceColumn: ShippedDate
+
+		variation Variation
+			isDefault
+			relationship: 55e0ad3e-79c7-4c24-8652-c8c711b2ca97
+			defaultHierarchy: LocalDateTable_41cffa2f-a685-4c04-9cf1-e311abc60d72.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales_Totals_by_Amounts = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Sales_Totals_by_Amounts_table = Source{[Name="Sales_Totals_by_Amounts",Signature="table"]}[Data]
+				in
+				    Sales_Totals_by_Amounts_table
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,31 @@
+table Regions
+	lineageTag: 4d2ae081-4da3-420f-b7bd-430a25063b7c
+
+	column RegionID
+		dataType: int64
+		formatString: 0
+		lineageTag: fad2de5a-c31a-4fe3-b970-745eab087058
+		summarizeBy: count
+		sourceColumn: RegionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionDescription
+		dataType: string
+		lineageTag: 4bc713b8-549e-486d-b02a-9ccb3ad6e0d6
+		summarizeBy: none
+		sourceColumn: RegionDescription
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Regions = m
+		mode: import
+		source =
+				let
+				    Source = OData.Feed("https://services.odata.org/V4/Northwind/Northwind.svc", null, [Implementation="2.0"]),
+				    Regions_table = Source{[Name="Regions",Signature="table"]}[Data]
+				in
+				    Regions_table
+
+	annotation PBI_ResultType = Table
+
