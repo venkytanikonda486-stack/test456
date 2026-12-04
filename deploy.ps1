@@ -21,7 +21,7 @@ param (
     [string]$DataSourcePath,
 
     [Parameter(Mandatory = $false)]
-    [string]$ConnectivityType = "OnPremisesDataGateway"
+    [string]$ConnectivityType = "ShareableCloud"
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,41 +34,33 @@ Write-Host "========================================="
 # Validate parameters
 # =======================================================
 
-if ([string]::IsNullOrWhiteSpace($TenantId)) {
-    throw "TenantId cannot be empty."
+$requiredValues = @{
+    TenantId         = $TenantId
+    ClientId         = $ClientId
+    ClientSecret     = $ClientSecret
+    WorkspaceId      = $WorkspaceId
+    ConnectionId     = $ConnectionId
+    DataSourceType   = $DataSourceType
+    DataSourcePath   = $DataSourcePath
+    ConnectivityType = $ConnectivityType
 }
 
-if ([string]::IsNullOrWhiteSpace($ClientId)) {
-    throw "ClientId cannot be empty."
+foreach ($entry in $requiredValues.GetEnumerator()) {
+    if ([string]::IsNullOrWhiteSpace([string]$entry.Value)) {
+        throw "$($entry.Key) cannot be empty."
+    }
 }
 
-if ([string]::IsNullOrWhiteSpace($ClientSecret)) {
-    throw "ClientSecret cannot be empty."
-}
-
-if ([string]::IsNullOrWhiteSpace($WorkspaceId)) {
-    throw "WorkspaceId cannot be empty."
-}
-
-if ([string]::IsNullOrWhiteSpace($ConnectionId)) {
-    throw "ConnectionId cannot be empty."
-}
-
-if ([string]::IsNullOrWhiteSpace($DataSourceType)) {
-    throw "DataSourceType cannot be empty."
-}
-
-if ([string]::IsNullOrWhiteSpace($DataSourcePath)) {
-    throw "DataSourcePath cannot be empty."
-}
-
-Write-Host "Target Workspace ID: $WorkspaceId"
+Write-Host "Workspace ID: $WorkspaceId"
 Write-Host "Data Source Type: $DataSourceType"
+Write-Host "Data Source Path: $DataSourcePath"
 Write-Host "Connectivity Type: $ConnectivityType"
 
+# Do not print ConnectionId because GitHub stores it as a secret.
+Write-Host "Connection ID: AVAILABLE"
 
 # =======================================================
-# Create module directory
+# Download FabricPS-PBIP module
 # =======================================================
 
 $moduleFolder = Join-Path $PSScriptRoot "modules"
@@ -78,45 +70,30 @@ New-Item `
     -Path $moduleFolder `
     -Force | Out-Null
 
-
-# =======================================================
-# Download FabricPS-PBIP module
-# =======================================================
-
-$baseUrl = "https://raw.githubusercontent.com/microsoft/Analysis-Services/master/pbidevmode/fabricps-pbip"
+$moduleBaseUrl = "https://raw.githubusercontent.com/microsoft/Analysis-Services/master/pbidevmode/fabricps-pbip"
 
 $moduleFiles = @(
     "FabricPS-PBIP.psm1",
     "FabricPS-PBIP.psd1"
 )
 
-foreach ($file in $moduleFiles) {
-
-    Write-Host "Downloading $file..."
-
-    $downloadUrl = "$baseUrl/$file"
-    $destination = Join-Path $moduleFolder $file
+foreach ($moduleFile in $moduleFiles) {
+    Write-Host "Downloading $moduleFile..."
 
     Invoke-WebRequest `
-        -Uri $downloadUrl `
-        -OutFile $destination
+        -Uri "$moduleBaseUrl/$moduleFile" `
+        -OutFile (Join-Path $moduleFolder $moduleFile)
 }
-
 
 # =======================================================
 # Import FabricPS-PBIP module
 # =======================================================
 
 Import-Module `
-    "$moduleFolder\FabricPS-PBIP.psd1" `
+    (Join-Path $moduleFolder "FabricPS-PBIP.psd1") `
     -Force
 
-Write-Host "Fabric PBIP module loaded."
-
-
-# =======================================================
-# Validate Fabric functions
-# =======================================================
+Write-Host "FabricPS-PBIP module loaded."
 
 $requiredCommands = @(
     "Import-FabricItem",
@@ -124,18 +101,16 @@ $requiredCommands = @(
     "Set-FabricAuthToken"
 )
 
-foreach ($command in $requiredCommands) {
-
-    if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
-        throw "$command was not loaded from FabricPS-PBIP."
+foreach ($commandName in $requiredCommands) {
+    if (-not (Get-Command $commandName -ErrorAction SilentlyContinue)) {
+        throw "$commandName was not loaded from FabricPS-PBIP."
     }
 }
 
 Write-Host "Fabric deployment functions are available."
 
-
 # =======================================================
-# Create Service Principal credential
+# Authenticate the service principal
 # =======================================================
 
 $secureSecret = ConvertTo-SecureString `
@@ -143,16 +118,10 @@ $secureSecret = ConvertTo-SecureString `
     -AsPlainText `
     -Force
 
-$credential = New-Object `
-    System.Management.Automation.PSCredential(
-        $ClientId,
-        $secureSecret
-    )
-
-
-# =======================================================
-# Authenticate Service Principal
-# =======================================================
+$credential = [System.Management.Automation.PSCredential]::new(
+    $ClientId,
+    $secureSecret
+)
 
 Write-Host ""
 Write-Host "Authenticating service principal..."
@@ -165,18 +134,13 @@ Connect-AzAccount `
 
 Write-Host "Service principal authenticated."
 
-
-# =======================================================
-# Initialize Fabric authentication
-# =======================================================
-
+# Initialize token used by FabricPS-PBIP.
 Set-FabricAuthToken
 
 Write-Host "Connected to Microsoft Fabric."
 
-
 # =======================================================
-# Verify workspace
+# Verify target workspace
 # =======================================================
 
 Write-Host ""
@@ -190,13 +154,12 @@ if (-not $workspace) {
     throw "Workspace '$WorkspaceId' could not be accessed."
 }
 
-Write-Host "Workspace found:"
-Write-Host "Name: $($workspace.displayName)"
-Write-Host "ID:   $($workspace.id)"
-
+Write-Host "Workspace found."
+Write-Host "Workspace Name: $($workspace.displayName)"
+Write-Host "Workspace ID: $($workspace.id)"
 
 # =======================================================
-# Discover Semantic Models
+# Discover semantic models
 # =======================================================
 
 Write-Host ""
@@ -217,44 +180,37 @@ if ($semanticModels.Count -eq 0) {
 
 Write-Host "Semantic Models found: $($semanticModels.Count)"
 
-foreach ($model in $semanticModels) {
-    Write-Host " - $($model.Name)"
+foreach ($semanticModel in $semanticModels) {
+    Write-Host " - $($semanticModel.Name)"
 }
-
 
 # =======================================================
 # Deployment results
 # =======================================================
 
 $deploymentResults = @()
-
+$bindingFailures = @()
 
 # =======================================================
-# Deploy each Semantic Model and matching Report
+# Process every PBIP project
 # =======================================================
 
 foreach ($semanticModel in $semanticModels) {
-
     $projectName = $semanticModel.Name -replace '\.SemanticModel$', ''
 
     $semanticModelPath = $semanticModel.FullName
-
     $reportFolderName = "$projectName.Report"
-
-    $reportPath = Join-Path `
-        $PSScriptRoot `
-        $reportFolderName
+    $reportPath = Join-Path $PSScriptRoot $reportFolderName
 
     Write-Host ""
     Write-Host "========================================="
-    Write-Host "Processing PBIP project:"
-    Write-Host $projectName
+    Write-Host "Processing PBIP project"
+    Write-Host "Project: $projectName"
     Write-Host "========================================="
 
-
     # ===================================================
-    # Validate Semantic Model definition
-    # ===================================================
+    # Validate semantic model definition
+    # =======================================================
 
     $pbismFile = Get-ChildItem `
         -LiteralPath $semanticModelPath `
@@ -264,40 +220,153 @@ foreach ($semanticModel in $semanticModels) {
         Select-Object -First 1
 
     if (-not $pbismFile) {
-        throw "No .pbism file found for '$projectName'."
+        throw "No .pbism definition was found in '$($semanticModel.Name)'."
     }
 
-
     # ===================================================
-    # Deploy Semantic Model
-    # ===================================================
+    # Deploy/update semantic model
+    # =======================================================
 
     Write-Host ""
     Write-Host "Deploying Semantic Model:"
     Write-Host $semanticModel.Name
 
     $semanticModelResult = Import-FabricItem `
-        -workspaceId $WorkspaceId `
-        -path $semanticModelPath
+        -WorkspaceId $WorkspaceId `
+        -Path $semanticModelPath
 
     if (-not $semanticModelResult) {
-        throw "Semantic Model deployment failed for '$projectName'."
+        throw "Semantic Model deployment returned no result for '$projectName'."
     }
 
-    $semanticModelId = $semanticModelResult.id
+    $semanticModelId = [string]$semanticModelResult.id
 
     if ([string]::IsNullOrWhiteSpace($semanticModelId)) {
         throw "Unable to determine Semantic Model ID for '$projectName'."
     }
 
-    Write-Host ""
     Write-Host "Semantic Model deployment successful."
     Write-Host "Semantic Model ID: $semanticModelId"
 
+    # ===================================================
+    # Deploy/update matching report before connection bind
+    # =======================================================
+
+    $reportId = ""
+    $reportStatus = "Report folder not found"
+
+    if (Test-Path -LiteralPath $reportPath) {
+        $pbirFile = Get-ChildItem `
+            -LiteralPath $reportPath `
+            -Filter "*.pbir" `
+            -File `
+            -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+
+        if (-not $pbirFile) {
+            throw "No .pbir definition was found in '$reportFolderName'."
+        }
+
+        Write-Host ""
+        Write-Host "Deploying Report:"
+        Write-Host $reportFolderName
+        Write-Host "Binding Report to Semantic Model ID:"
+        Write-Host $semanticModelId
+
+        $reportProperties = @{
+            semanticModelId = $semanticModelId
+        }
+
+        $reportResult = Import-FabricItem `
+            -WorkspaceId $WorkspaceId `
+            -Path $reportPath `
+            -ItemProperties $reportProperties
+
+        if (-not $reportResult) {
+            throw "Report deployment returned no result for '$projectName'."
+        }
+
+        $reportId = [string]$reportResult.id
+
+        if ([string]::IsNullOrWhiteSpace($reportId)) {
+            throw "Unable to determine Report ID for '$projectName'."
+        }
+
+        $reportStatus = "Deployed"
+        Write-Host "Report deployment successfulsful."
+        Write-Host "Report ID: $reportId"
+    }
+    else {
+        Write-Warning "Matching Report folder was not found: $reportFolderName"
+    }
 
     # ===================================================
-    # Bind Fabric connection to Semantic Model
+    # Validate Fabric connection
+    # =======================================================
+
+    Write-Host ""
+    Write-Host "========================================="
+    Write-Host "Validating Fabric Connection"
+    Write-Host "========================================="
+
+    $fabricConnection = $null
+
+    try {
+        $fabricConnection = Invoke-FabricAPIRequest `
+            -Uri "connections/$ConnectionId" `
+            -Method GET
+    }
+    catch {
+        $connectionError = "Fabric connection could not be found or the service principal does not have access. Verify FABRIC_CONNECTION_ID and the connection permissions."
+
+        Write-Error $connectionError
+
+        $bindingFailures += [stomObject]@{
+            ProjectName     = $projectName
+            SemanticModelId = $semanticModelId
+            Error           = $connectionError
+        }
+
+        $deploymentResults += [PSCustomObject]@{
+            ProjectName      = $projectName
+            SemanticModelId  = $semanticModelId
+            ReportId         = $reportId
+            ReportStatus     = $reportStatus
+            ConnectionStatus = "Failed: connection not found or inaccessible"
+        }
+
+        continue
+    }
+
+    if (-not $fabricConnection) {
+        $connectionError = "Fabric connection '$ConnectionId' was not returned by Fabric."
+
+        Write-Error $connectionError
+
+        $bindingFailures += [PSCustomObject]@{
+            ProjectName     = $projectName
+            SemanticModelId = $semanticModelId
+            Error           = $connectionError
+        }
+
+        $deploymentResults += [PSCustomObject]@{
+            ProjectName      = $projectName
+            SemanticModelId  = $semanticModelId
+            ReportId         = $reportId
+            ReportStatus     = $reportStatus
+            ConnectionStatus = "Failed: connection was not returned"
+        }
+
+        continue
+    }
+
+    Write-Host "Fabric Connection found."
+    Write-Host "Connection Name: $($fabricConnection.displayName)"
+    Write-Host "Connectivity Type: $($fabricConnection.connectivityType)"
+
     # ===================================================
+    # Bind OData connection to semantic model
+    # =======================================================
 
     Write-Host ""
     Write-Host "========================================="
@@ -306,12 +375,12 @@ foreach ($semanticModel in $semanticModels) {
 
     Write-Host "Semantic Model: $projectName"
     Write-Host "Semantic Model ID: $semanticModelId"
-    Write-Host "Connection ID: $ConnectionId"
+    Write-Host "Connection ID: AVAILABLE"
     Write-Host "Data Source Type: $DataSourceType"
     Write-Host "Data Source Path: $DataSourcePath"
     Write-Host "Connectivity Type: $ConnectivityType"
 
-    $connectionBinding = @{
+    $bindingPayload = @{
         connectionBinding = @{
             id = $ConnectionId
             connectivityType = $ConnectivityType
@@ -320,118 +389,47 @@ foreach ($semanticModel in $semanticModels) {
                 path = $DataSourcePath
             }
         }
+    } | ConvertTo-Json -Depth 10
+
+    $bindingStatus = "Not attempted"
+
+    try {
+        Invoke-FabricAPIRequest `
+            -Uri "workspaces/$WorkspaceId/semanticModels/$semanticModelId/bindConnection" `
+            -Method POST `
+            -Body $bindingPayload | Out-Null
+
+        $bindingStatus = "Bound successfully"
+        Write-Host "Data-source connection binding completed successfully."
     }
+    catch {
+        $bindingStatus = "Failed: $($_.Exception.Message)"
 
-    $bindingBody = $connectionBinding |
-        ConvertTo-Json -Depth 10
+        Write-Error "Connection binding failed for '$projectName'."
+        Write-Error $_
 
-    Write-Host "Calling Semantic Model bindConnection API..."
-
-    $bindingResult = Invoke-FabricAPIRequest `
-        -Uri "workspaces/$WorkspaceId/semanticModels/$semanticModelId/bindConnection" `
-        -Method POST `
-        -Body $bindingBody
-
-    Write-Host "Data source connection bound successfully."
-    Write-Host "Semantic Model ID: $semanticModelId"
-    Write-Host "Connection ID: $ConnectionId"
-
-
-    # ===================================================
-    # Check matching Report
-    # ===================================================
-
-    if (-not (Test-Path -LiteralPath $reportPath)) {
-
-        Write-Warning "Matching Report not found:"
-        Write-Warning $reportFolderName
-
-        $deploymentResults += [PSCustomObject]@{
-            ProjectName      = $projectName
-            SemanticModelId  = $semanticModelId
-            ConnectionId     = $ConnectionId
-            ReportId         = ""
-            Status           = "Semantic Model deployed and connection bound - Report missing"
+        $bindingFailures += [PSCustomObject]@{
+            ProjectName     = $projectName
+            SemanticModelId = $semanticModelId
+            Error           = $_.Exception.Message
         }
-
-        continue
     }
 
-
     # ===================================================
-    # Validate Report definition
-    # ===================================================
-
-    $pbirFile = Get-ChildItem `
-        -LiteralPath $reportPath `
-        -Filter "*.pbir" `
-        -File `
-        -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-
-    if (-not $pbirFile) {
-        throw "No .pbir file found for '$projectName'."
-    }
-
-
-    # ===================================================
-    # Prepare Report to Semantic Model binding
-    # ===================================================
-
-    $reportProperties = @{
-        semanticModelId = $semanticModelId
-    }
-
-
-    # ===================================================
-    # Deploy Report
-    # ===================================================
-
-    Write-Host ""
-    Write-Host "Deploying Report:"
-    Write-Host $reportFolderName
-
-    Write-Host "Binding Report to Semantic Model ID:"
-    Write-Host $semanticModelId
-
-    $reportResult = Import-FabricItem `
-        -workspaceId $WorkspaceId `
-        -path $reportPath `
-        -itemProperties $reportProperties
-
-    if (-not $reportResult) {
-        throw "Report deployment failed for '$projectName'."
-    }
-
-    $reportId = $reportResult.id
-
-    if ([string]::IsNullOrWhiteSpace($reportId)) {
-        throw "Unable to determine Report ID for '$projectName'."
-    }
-
-    Write-Host ""
-    Write-Host "Report deployment successful."
-    Write-Host "Report ID: $reportId"
-
-
-    # ===================================================
-    # Save deployment result
-    # ===================================================
+    # Save project result
+    # =======================================================
 
     $deploymentResults += [PSCustomObject]@{
         ProjectName      = $projectName
         SemanticModelId  = $semanticModelId
-        ConnectionId     = $ConnectionId
         ReportId         = $reportId
-        Status           = "Success"
+        ReportStatus     = $reportStatus
+        ConnectionStatus = $bindingStatus
     }
 
-
     Write-Host ""
-    Write-Host "Project completed successfully:"
-    Write-Host $projectName
+    Write-Host "Finished processing project: $projectName"
 }
-
 
 # =======================================================
 # Deployment summary
@@ -442,25 +440,45 @@ Write-Host "========================================="
 Write-Host "PBIP DEPLOYMENT SUMMARY"
 Write-Host "========================================="
 
-Write-Host "Workspace:"
-Write-Host $workspace.displayName
-
-Write-Host ""
+Write-Host "Workspace: $($workspace.displayName)"
+Write-Host "Workspace ID: $WorkspaceId"
 
 foreach ($result in $deploymentResults) {
-
+    Write-Host ""
     Write-Host "-----------------------------------------"
     Write-Host "Project: $($result.ProjectName)"
-    Write-Host "Status: $($result.Status)"
     Write-Host "Semantic Model ID: $($result.SemanticModelId)"
-    Write-Host "Connection ID: $($result.ConnectionId)"
+    Write-Host "Report Status: $($result.ReportStatus)"
 
     if (-not [string]::IsNullOrWhiteSpace($result.ReportId)) {
         Write-Host "Report ID: $($result.ReportId)"
     }
+
+    Write-Host "Connection Status: $($result.ConnectionStatus)"
+}
+
+# Connection binding failures occur after semantic models and reports
+# have been deployed. Fail the workflow at the end so the deployment
+# remains visible while GitHub correctly reports the binding problem.
+
+if ($bindingFailures.Count -gt 0) {
+    Write-Host ""
+    Write-Host "========================================="
+    Write-Host "CONNECTION BINDING FAILURES"
+    Write-Host "========================================="
+
+    foreach ($failure in $bindingFailures) {
+        Write-Host "Project: $($failure.ProjectName)"
+        Write-Host "Semantic Model ID: $($failure.SemanticModelId)"
+        Write-Host "Error: $($failure.Error)"
+        Write-Host "-----------------------------------------"
+    }
+
+    throw "$($bindingFailures.Count) semantic model connection binding operation(s) failed. Semantic models and matching reports were still deployed."
 }
 
 Write-Host ""
 Write-Host "========================================="
 Write-Host "ALL PBIP PROJECTS DEPLOYED SUCCESSFULLY"
+Write-Host "ALL CONNECTIONS BOUND SUCCESSFULLY"
 Write-Host "========================================="
